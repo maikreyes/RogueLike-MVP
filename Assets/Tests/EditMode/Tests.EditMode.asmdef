@@ -4,7 +4,11 @@
     "references": [
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
-        "Game"
+        "Game",
+        "Player",
+        "ScriptableObjects",
+        "StatesFakes",
+        "States"
     ],
     "includePlatforms": [
         "Editor"
