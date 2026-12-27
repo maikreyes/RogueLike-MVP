@@ -1,11 +1,11 @@
 name: RogueLike - MVP CI/CD
 
 on:
-  puch:
+  push:
     branches: [main]
   pull_request:
     branches: [main]
-    type: [openend, synchronize]
+    types: [opened, synchronize]
 
 jobs:
   deploy:
