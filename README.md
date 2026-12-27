@@ -2,6 +2,7 @@
 
 <!-- Activa este badge cuando exista .github/workflows/ci.yml (iteración 6) -->
 <!-- ![CI](https://github.com/maikreyes/RogueLike-MVP/actions/workflows/ci.yml/badge.svg) -->
+[![RogueLike - MVP CI/CD](https://github.com/maikreyes/RogueLike-MVP/actions/workflows/pipeline.yaml/badge.svg)](https://github.com/maikreyes/RogueLike-MVP/actions/workflows/pipeline.yaml)
 ![Unity](https://img.shields.io/badge/Unity-6000.6.10f1-black?logo=unity)
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android)
 ![License](https://img.shields.io/badge/code-MIT-blue)
