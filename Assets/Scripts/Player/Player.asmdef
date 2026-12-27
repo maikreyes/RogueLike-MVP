@@ -2,7 +2,9 @@
     "name": "Player",
     "rootNamespace": "",
     "references": [
-        "GUID:929ef7ba390b644708aa612df2cfac05"
+        "GUID:929ef7ba390b644708aa612df2cfac05",
+        "GUID:4caa7229fda0c4c78aaf09a51fc0fe24",
+        "GUID:75469ad4d38634e559750d17036d5f7c"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

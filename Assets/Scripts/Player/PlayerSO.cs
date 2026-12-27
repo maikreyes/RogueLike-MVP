@@ -1,7 +1,7 @@
 using UnityEngine;
 
 
-[CreateAssetMenu(fileName = "PlayerSO", menuName = "Scriptable Objects/PlayerSO")]
+[CreateAssetMenu(fileName = "PlayerSO", menuName = "ScriptableObjects/Player/PlayerSO")]
 public class PlayerSO : ScriptableObject
 {
 

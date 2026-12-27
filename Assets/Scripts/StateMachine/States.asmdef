@@ -1,3 +1,16 @@
 {
-	"name": "States"
+    "name": "States",
+    "rootNamespace": "",
+    "references": [
+        "GUID:4caa7229fda0c4c78aaf09a51fc0fe24"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
 }

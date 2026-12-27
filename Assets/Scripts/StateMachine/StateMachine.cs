@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Game.Core.Utils;
 
 namespace Game.Core.States
 {
@@ -10,71 +12,125 @@ namespace Game.Core.States
         public State<T> defaultState;
         private State<T> m_currentState;
         public List<State<T>> states = new List<State<T>>();
-        private string[] m_statesNames;
-        private Dictionary<string, State<T>> m_statesDictionary = new Dictionary<string, State<T>>();
+        private Dictionary<Type, State<T>> m_statesDictionary = new Dictionary<Type, State<T>>();
+
+        [Header("Transitions")]
+        private Dictionary<Type, List<Transition<T>>> m_transitions = new Dictionary<Type, List<Transition<T>>>();
+        private List<Transition<T>> m_anyTransitions = new List<Transition<T>>();
 
 
-        private void Awake()
+        protected virtual void Awake()
         {
-            Initialice();
+            if (defaultState == null)
+            {
+                GameLogger.LogError(
+                    $"{typeof(T).Name.ToUpper()}",
+                    "Don´t have default state"
+                );
+
+                return;
+            }
+
+            if (states == null || states.Count == 0)
+            {
+                GameLogger.LogError(
+                    $"{typeof(T).Name.ToUpper()}",
+                    $"States array is empty on {gameObject.name}"
+                );
+                return;
+            }
+
+            Initialize();
+
         }
 
-        internal void Initialice()
+        internal void Initialize()
         {
-            m_statesNames = new string[states.Count];
 
-            for (int i = 0; i < states.Count; i++)
+            GameLogger.LogInfo(
+                $"{typeof(T).Name.ToUpper()}",
+                "Initialize State Machine"
+                );
+
+            foreach (var state in states)
             {
 
-                if (states[i] == null) continue;
+                if (m_statesDictionary.ContainsKey(state.GetType())) continue;
 
-                m_statesNames[i] = states[i].GetType().Name;
-
-                if (!m_statesDictionary.ContainsKey(m_statesNames[i]))
-                {
-                    m_statesDictionary.Add(m_statesNames[i], states[i]);
-                }
+                m_statesDictionary.Add(state.GetType(), state);
+                state.Initialize((T)this);
             }
 
             m_currentState = defaultState;
-
-
-            m_currentState.Initialice(this);
+            m_currentState.Enter();
         }
 
-        public void ChangeState(string stateName)
+        //Transitions
+        public void AddTransition(Type from, Type to, Func<bool> condition)
         {
-            if (m_statesDictionary.TryGetValue(stateName, out State<T> s))
+            if (!m_transitions.TryGetValue(from, out var stateTransition))
             {
+                stateTransition = new List<Transition<T>>();
+                m_transitions[from] = stateTransition;
+            }
+            stateTransition.Add(new Transition<T>(to, condition));
+        }
+
+        public void AddAnyTransition(Type to, Func<bool> condition)
+        {
+            m_anyTransitions.Add(new Transition<T>(to, condition));
+        }
+
+        public void ChangeState(Type newState)
+        {
+            if (m_currentState != null && m_statesDictionary.TryGetValue(newState, out State<T> nextState))
+            {
+                if (m_currentState.GetType() == newState) return;
                 m_currentState.Exit();
-                m_currentState = s;
+                m_currentState = nextState;
                 m_currentState.Enter();
+
             }
-            else
+        }
+
+        internal Type CheckTransitions()
+        {
+            foreach (var transition in m_anyTransitions)
+                if (transition.Condition()) return transition.To;
+
+            if (m_currentState != null && m_transitions.TryGetValue(m_currentState.GetType(), out var currentTransitions))
             {
-                Debug.LogError($"The state {stateName} don´t exists");
+                foreach (var transition in currentTransitions)
+                    if (transition.Condition()) return transition.To;
             }
+
+            return null;
         }
 
         public int GetStatesCount()
         {
             return m_statesDictionary.Count;
         }
-
-        void LateUpdate()
+        public State<T> GetCurrentState()
         {
-            m_currentState.ToLateUptade();
+            return m_currentState;
         }
 
-        void Update()
+        void LateUpdate() => m_currentState.ToLateUpdate();
+
+        internal void Update()
         {
-            m_currentState.ToUpdate();
+            Type nextState = CheckTransitions();
+
+            if (nextState != null)
+            {
+                ChangeState(nextState);
+            }
+
+            m_currentState?.ToUpdate();
         }
 
-        void FixedUpdate()
-        {
-            m_currentState.ToFixedUpdate();
-        }
+        void FixedUpdate() => m_currentState.ToFixedUpdate();
 
 
     }
