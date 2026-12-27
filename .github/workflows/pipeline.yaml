@@ -7,26 +7,20 @@ on:
     branches: [main]
     types: [opened, synchronize]
 
+concurrency:
+  group: ${{github.workflow}}-${{github.ref}}
+  cancel-in-progress: true
 jobs:
-  deploy:
+  test:
     permissions:
-      actions: write
       checks: write
-      contents: write
+      contents: read
     runs-on: ubuntu-latest
     steps:
-      - name: Cancel previous redundant builds
-        uses: styfle/cancel-workflow-action@0.9.1
-        with:
-          access_token: ${{github.token}} 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
           lfs: true
-      
-      - name: Check files
-        run: ls -l  
-        
       - name: Cache
         uses: actions/cache@v3
         with:
@@ -42,4 +36,3 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           githubToken: ${{ github.token }}
-
