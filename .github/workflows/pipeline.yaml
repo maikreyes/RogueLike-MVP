@@ -9,7 +9,7 @@ on:
 
 jobs:
   deploy:
-    runs-on: ubuntu-lastet
+    runs-on: ubuntu-lastest
     steps:
     - name: Hello World
       run: echo hello world
