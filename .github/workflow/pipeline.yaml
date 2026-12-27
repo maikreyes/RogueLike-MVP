@@ -1,0 +1,17 @@
+name: RogueLike - MVP CI/CD
+
+on:
+  puch:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    type: [openend, synchronize]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-lastet
+    steps:
+    - name: Hello World
+      run: echo hello world
+
+
