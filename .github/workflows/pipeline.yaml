@@ -9,12 +9,16 @@ on:
 
 jobs:
   deploy:
+    permissions:
+      actions: write
+      checks: write
+      contents: write
     runs-on: ubuntu-latest
     steps:
       - name: Cancel previous redundant builds
         uses: styfle/cancel-workflow-action@0.9.1
         with:
-          acces_token: ${{github.token}} 
+          access_token: ${{github.token}} 
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
