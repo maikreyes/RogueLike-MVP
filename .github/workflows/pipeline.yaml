@@ -120,12 +120,23 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             ENABLE_USER_SCRIPT_SANDBOXING=NO \
             ENABLE_MODULE_VERIFIER=NO
+      - name: Create IPA
+        run: |
+          cd build
+          mkdir Payload
+          cp -R RogueLike.xcarchive/Products/Applications/*.app Payload/
+          zip -qry RogueLike.ipa Payload
       - name: Upload results
         uses: actions/upload-artifact@v7
         with:
           name: iOS-Archive
           path: build/RogueLike.xcarchive
           retention-days: 7
+      - name: Upload IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: iOS-IPA
+          path: build/RogueLike.ipa
 
 
   smoke-test:
@@ -174,20 +185,23 @@ jobs:
       matrix:
         include:
           - targetPlatform: WebGL
+            artifact: WebGL
             channel: html5
             package: build/WebGL/WebGL
           - targetPlatform: Android
+            artifact: Android
             channel: android
             package: build/Android/Android.apk
           - targetPlatform: iOS
-            channel: iOS
-            package: build/RogueLike.xcarchive
+            artifact: iOS-IPA
+            channel: ios
+            package: build/iOS/RogueLike.ipa
 
     steps:
       - name: Download results
         uses: actions/download-artifact@v7
         with:
-          name: ${{matrix.targetPlatform}}
+          name: ${{matrix.artifact}}
           path: build/${{matrix.targetPlatform}}
       - name: Publish on Itchio
         uses: manleydev/butler-publish-itchio-action@v1.2.0
@@ -223,4 +237,3 @@ jobs:
         env:
           AAB_PATH: ${{ github.workspace }}/build/Android/Android.aab
           GOOGLE_PLAY_KEY: ${{ secrets.GOOGLE_PLAY_KEY }}
-
