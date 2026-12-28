@@ -79,7 +79,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     permissions: {}
     needs: [build]
-    name: Publish for Ith.io WebGL version
+    name: Publish for Ith.io
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -88,6 +88,9 @@ jobs:
           - targetPlatform: WebGL
             channel: html5
             package: build/WebGL/WebGL
+          - targetPlatform: Android
+            channel: android
+            package: build/Android/Android.apk
     steps:
       - name: Download results
         uses: actions/download-artifact@v7
