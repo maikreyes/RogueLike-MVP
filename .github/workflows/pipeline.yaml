@@ -166,7 +166,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     permissions: {}
-    needs: [build, smoke-test]
+    needs: [build, smoke-test, build-ios]
     name: Publish for itch.io
     runs-on: ubuntu-latest
     strategy:
@@ -179,6 +179,10 @@ jobs:
           - targetPlatform: Android
             channel: android
             package: build/Android/Android.apk
+          - targetPlatform: iOS
+            channel: iOS
+            package: build/RogueLike.xcarchive
+
     steps:
       - name: Download results
         uses: actions/download-artifact@v7
