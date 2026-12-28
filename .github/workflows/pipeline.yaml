@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ${{github.workflow}}-${{github.ref}}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 jobs:
   test:
     permissions:
@@ -124,3 +124,30 @@ jobs:
           ITCH_GAME: ${{vars.ITCHIO_GAME_NAME}}
           ITCH_USER: ${{vars.ITCHIO_USERNAME}}
           PACKAGE: ${{ matrix.package }}
+
+  realise:
+    if: github.ref == 'refs/heads/main'
+    needs: [build]
+    permissions:
+      contents: read
+    name: Upload to Google Play
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: install ruby
+        uses: ruby/setup-ruby@v1
+        with: 
+          ruby-version: '3.3'
+          bundler-cache: true
+      - name: Download results
+        uses: actions/download-artifact@v7
+        with:
+          name: Android-AAB
+          path: build/Android
+      - name: Fastlane
+        run: bundle exec fastlane android internal
+        env:
+          AAB_PATH: ${{ github.workspace }}/build/Android/Android.aab
+          GOOGLE_PLAY_KEY: ${{ secrets.GOOGLE_PLAY_KEY }}
+
