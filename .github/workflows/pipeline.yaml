@@ -93,11 +93,46 @@ jobs:
         with:
           name: ${{matrix.artifact}}
           path: build/${{matrix.targetPlatform}}
+
+
+  smoke-test:
+    needs: [build]
+    permissions:
+      contents: read
+    name: Smoke test (Android Emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Download results
+        uses: actions/download-artifact@v7
+        with:
+          name: Android
+          path: build/Android
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Emulator
+        uses: reactivecircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: bash .github/scripts/smoke-test.sh
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: smoke-test
+          path: smoke
+          
           
   publish:
     if: github.ref == 'refs/heads/main'
     permissions: {}
-    needs: [build]
+    needs: [build, smoke-test]
     name: Publish for itch.io
     runs-on: ubuntu-latest
     strategy:
@@ -127,7 +162,7 @@ jobs:
 
   realise:
     if: github.ref == 'refs/heads/main'
-    needs: [build]
+    needs: [build, smoke-test]
     permissions:
       contents: read
     name: Upload to Google Play
