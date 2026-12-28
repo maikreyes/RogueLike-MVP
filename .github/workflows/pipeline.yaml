@@ -49,7 +49,19 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        targetPlatform: [Android, iOS, WebGL]
+        include:
+          - targetPlatform: Android
+            exportType: androidPackage
+            artifact: Android
+          - targetPlatform: Android
+            exportType: androidAppBundle
+            artifact: Android-AAB
+          - targetPlatform: iOS
+            exportType: androidPackage
+            artifact: iOS
+          - targetPlatform: WebGL
+            exportType: androidPackage
+            artifact: WebGL
       fail-fast: false
     steps:
       - name: Checkout repository
@@ -70,16 +82,23 @@ jobs:
           UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
         with:
           targetPlatform: ${{matrix.targetPlatform}}
+          androidExportType: ${{matrix.exportType}}
+          androidKeystoreName: upload.keystore
+          androidKeystoreBase64: ${{secrets.ANDROID_KEYSTORE_BASE64}}
+          androidKeystorePass: ${{secrets.ANDROID_KEYSTORE_PASS}}
+          androidKeyaliasName: ${{secrets.ANDROID_KEYALIAS_NAME}}
+          androidKeyaliasPass: ${{secrets.ANDROID_KEYALIAS_PASS}}
       - name: Upload results
         uses: actions/upload-artifact@v7
         with:
-          name: ${{matrix.targetPlatform}}
+          name: ${{matrix.artifact}}
           path: build/${{matrix.targetPlatform}}
+          
   publish:
     if: github.ref == 'refs/heads/main'
     permissions: {}
     needs: [build]
-    name: Publish for Ith.io
+    name: Publish for itch.io
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -98,7 +117,7 @@ jobs:
           name: ${{matrix.targetPlatform}}
           path: build/${{matrix.targetPlatform}}
       - name: Publish on Itchio
-        uses: manleydev/butler-publish-itchio-action@master
+        uses: manleydev/butler-publish-itchio-action@v1.2.0
         env:
           BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
           CHANNEL: ${{ matrix.channel }}
