@@ -9,7 +9,7 @@ namespace Game.Tests.PlayerTest
     {
         private GameObject m_playerGo;
         private PlayerSO m_playerSo;
-        private Player m_player;
+        private PlayerStateMachine m_player;
 
         [SetUp]
         public void Setup()
@@ -17,7 +17,7 @@ namespace Game.Tests.PlayerTest
             m_playerGo = new GameObject("Player");
 
 
-            m_player = m_playerGo.AddComponent<Game.Core.Player.Player>();
+            m_player = m_playerGo.AddComponent<Game.Core.Player.PlayerStateMachine>();
 
         }
 
@@ -68,7 +68,7 @@ namespace Game.Tests.PlayerTest
         }
 
         [Test]
-        public void PlayerTakeDamag_With_Armor()
+        public void PlayerTakeDamage_With_Armor()
         {
             m_playerSo = ScriptableObject.CreateInstance<PlayerSO>();
             m_playerSo.MaxHealth = 100;
@@ -80,6 +80,22 @@ namespace Game.Tests.PlayerTest
             m_player.TakeDamage(20);
 
             Assert.AreEqual(93, Mathf.RoundToInt(m_player.GetCurrentHealth()));
+
+        }
+
+        [Test]
+        public void PlayerTakeDamage_test_if_life_never_less_than_zero()
+        {
+            m_playerSo = ScriptableObject.CreateInstance<PlayerSO>();
+            m_playerSo.MaxHealth = 100;
+            m_playerSo.Armor = 0;
+            m_playerSo.Force = 10;
+
+            m_player.InitializeFromSO(m_playerSo);
+
+            m_player.TakeDamage(110);
+
+            Assert.AreEqual(0, Mathf.RoundToInt(m_player.GetCurrentHealth()));
 
         }
 

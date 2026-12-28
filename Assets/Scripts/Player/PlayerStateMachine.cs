@@ -96,6 +96,17 @@ namespace Game.Core.Player
         public Rigidbody2D GetRb() => m_rb;
         public Vector2 GetMovement() => m_movement;
 
+        public void TakeDamage(int damage)
+        {
+            int currentArmor = GetArmor();
+
+            float realDamage = damage * (1f - (currentArmor / (currentArmor + 5f)));
+
+            m_currentHealth -= realDamage;
+
+            if (m_currentHealth < 0) m_currentHealth = 0;
+        }
+
         public void OnMove(InputAction.CallbackContext ctx)
         {
             m_movement = ctx.ReadValue<Vector2>();
