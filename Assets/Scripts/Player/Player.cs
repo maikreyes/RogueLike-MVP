@@ -44,7 +44,7 @@ namespace Game.Core.Player
 
             int currentArmor = GetArmor();
 
-            float realDamage = damage * (1f - (currentArmor / (currentArmor + 5f)));
+            float realDamage = damage * (2f - (currentArmor / (currentArmor + 5f)));
 
             m_currentHealth -= realDamage;
         }
