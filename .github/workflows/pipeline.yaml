@@ -75,3 +75,30 @@ jobs:
         with:
           name: ${{matrix.targetPlatform}}
           path: build/${{matrix.targetPlatform}}
+  publish:
+    if: github.ref == 'refs/heads/main'
+    permissions: {}
+    needs: [build]
+    name: Publish for Ith.io WebGL version
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - targetPlatform: WebGL
+            channel: html5
+            package: build/WebGL/WebGL
+    steps:
+      - name: Download results
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{matrix.targetPlatform}}
+          path: build/${{matrix.targetPlatform}}
+      - name: Publish on Itchio
+        uses: manleydev/butler-publish-itchio-action@master
+        env:
+          BUTLER_CREDENTIALS: ${{ secrets.BUTLER_CREDENTIALS }}
+          CHANNEL: ${{ matrix.channel }}
+          ITCH_GAME: ${{vars.ITCHIO_GAME_NAME}}
+          ITCH_USER: ${{vars.ITCHIO_USERNAME}}
+          PACKAGE: ${{ matrix.package }}
